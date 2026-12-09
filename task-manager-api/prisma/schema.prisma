@@ -1,0 +1,38 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id    Int    @id @default(autoincrement())
+  name  String
+  email String @unique
+  passwordHash String?
+  role Role @default(USER)
+
+  tasks Task[]
+
+  @@map("api_users")
+}
+
+model Task {
+  id        Int      @id @default(autoincrement())
+  title     String
+  date      DateTime @db.Date
+  completed Boolean  @default(false)
+
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@map("api_tasks")
+}

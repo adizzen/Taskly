@@ -1,0 +1,1417 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taskly — Task Manager</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --purple: #8b7cf6;
+            --purple-light: #eeeaff;
+            --background: #f7f7fc;
+            --text: #28283a;
+            --muted: #9292a7;
+            --border: #eeeeF5;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: "DM Sans", sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        button, input {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 230px;
+            background: white;
+            padding: 30px 20px;
+            border-right: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 700;
+            margin-bottom: 45px;
+        }
+
+        .logo span {
+            color: var(--purple);
+        }
+
+        .menu-title {
+            font-size: 11px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin: 25px 10px 12px;
+        }
+
+        .menu-item {
+            display: block;
+            width: 100%;
+            padding: 13px 12px;
+            border: none;
+            background: transparent;
+            border-radius: 12px;
+            text-align: left;
+            color: #77778e;
+            margin-bottom: 5px;
+        }
+
+        .menu-item:hover,
+        .menu-item.active {
+            background: var(--purple-light);
+            color: var(--purple);
+        }
+
+        .sidebar-note {
+            margin-top: 50px;
+            padding: 16px;
+            background: #f4f0ff;
+            border-radius: 15px;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #77708f;
+        }
+
+        /* MAIN */
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 30px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .topbar h1 {
+            font-size: 27px;
+        }
+
+        .topbar p {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .primary-btn {
+            border: none;
+            background: var(--purple);
+            color: white;
+            padding: 13px 18px;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .primary-btn:hover {
+            background: #7868ed;
+        }
+
+        .banner {
+            background: linear-gradient(120deg, #e9e3ff, #f4edff);
+            border-radius: 20px;
+            padding: 27px;
+            margin-bottom: 25px;
+        }
+
+        .banner h2 {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .banner p {
+            color: #77708f;
+            font-size: 14px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 15px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .stat-card p {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card h2 {
+            font-size: 27px;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+            gap: 20px;
+            align-items: start;
+            width: 100%;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 22px;
+            min-width: 0;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .panel-header h2 {
+            font-size: 18px;
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .search {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            background: #fbfbfe;
+            border-radius: 11px;
+            outline: none;
+            margin-bottom: 15px;
+        }
+
+        .search:focus,
+        .form-input:focus {
+            border-color: var(--purple);
+        }
+
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .task {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 14px;
+            transition: 0.2s;
+        }
+
+        .task:hover {
+            border-color: #d6d0ff;
+            background: #fdfcff;
+        }
+
+        .task-check {
+            width: 19px;
+            height: 19px;
+            accent-color: var(--purple);
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .task-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .task-title {
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .task-date {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 5px;
+        }
+
+        .task.completed .task-title {
+            text-decoration: line-through;
+            color: var(--muted);
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .icon-btn {
+            border: none;
+            background: #f4f3fb;
+            padding: 8px;
+            border-radius: 8px;
+            color: #77778e;
+        }
+
+        .icon-btn:hover {
+            background: var(--purple-light);
+            color: var(--purple);
+        }
+
+        .icon-btn.delete:hover {
+            background: #ffecec;
+            color: #e05252;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 28px 10px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        /* CALENDAR */
+
+        .calendar {
+            margin-bottom: 25px;
+        }
+
+        .calendar-nav {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .calendar-nav button {
+            border: none;
+            background: #f3f1ff;
+            padding: 7px 11px;
+            border-radius: 8px;
+            color: var(--purple);
+        }
+
+        .calendar-nav strong {
+            font-size: 13px;
+            min-width: 110px;
+            text-align: center;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 5px;
+        }
+
+        .weekday {
+            text-align: center;
+            font-size: 10px;
+            color: var(--muted);
+            padding: 8px 0;
+        }
+
+        .day {
+            min-height: 66px;
+            padding: 6px 4px;
+            border: 1px solid #f0eef8;
+            border-radius: 9px;
+            background: white;
+            cursor: pointer;
+            text-align: left;
+            min-width: 0;
+        }
+
+        .day:hover {
+            border-color: var(--purple);
+        }
+
+        .day.other-month {
+            opacity: 0.35;
+        }
+
+        .day.today {
+            border: 1.5px solid var(--purple);
+            background: #f8f6ff;
+        }
+
+        .day.selected {
+            background: var(--purple-light);
+            border-color: var(--purple);
+        }
+
+        .day-number {
+            display: block;
+            font-size: 11px;
+            margin-bottom: 5px;
+        }
+
+        .day-task {
+            display: block;
+            background: #e9e4ff;
+            color: #6958d7;
+            border-radius: 4px;
+            padding: 3px;
+            margin-top: 3px;
+            font-size: 9px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .day-task.done {
+            background: #e4f7eb;
+            color: #318454;
+        }
+
+        .more-tasks {
+            font-size: 9px;
+            color: var(--muted);
+            padding: 2px;
+        }
+
+        .date-tasks {
+            margin-top: 20px;
+            border-top: 1px solid var(--border);
+            padding-top: 18px;
+        }
+
+        .date-tasks h3 {
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        /* MODAL */
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(35, 30, 60, 0.4);
+            z-index: 10;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal.open {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 26px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 20px 70px #30265b20;
+        }
+
+        .modal-content h2 {
+            margin-bottom: 22px;
+            font-size: 21px;
+        }
+
+        .form-group {
+            margin-bottom: 17px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e6e5ef;
+            border-radius: 10px;
+            outline: none;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+        }
+
+        .secondary-btn {
+            border: 1px solid var(--border);
+            background: white;
+            border-radius: 12px;
+            padding: 13px;
+            color: #77778e;
+        }
+
+        .status {
+            font-size: 13px;
+            margin-bottom: 15px;
+            color: var(--muted);
+        }
+
+        .status.error {
+            color: #d64b4b;
+        }
+
+        .calendar-grid {
+            gap: 10px;
+        }
+
+        .day {
+            min-height: 95px;
+            padding: 10px;
+            font-size: 15px;
+        }
+
+        .day-task {
+            font-size: 12px;
+        }
+
+        /* Календарь */
+        .calendar-grid {
+            gap: 10px;
+        }
+
+        .day {
+            min-height: 105px;
+            padding: 12px;
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        /* Числа дней */
+        .day-number {
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        /* Названия задач в календаре */
+        .day-task {
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        /* Дни недели */
+        .weekday {
+            font-size: 14px;
+            font-weight: 700;
+        }
+        @media (max-width: 800px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main {
+                padding: 17px;
+            }
+
+            .topbar h1 {
+                font-size: 22px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+            }
+
+            .primary-btn {
+                padding: 11px 12px;
+                font-size: 12px;
+            }
+
+            .stats {
+                gap: 8px;
+            }
+
+            .stat-card {
+                padding: 13px;
+            }
+
+            .stat-card h2 {
+                font-size: 22px;
+            }
+
+            .panel {
+                padding: 14px;
+            }
+
+            .day {
+                min-height: 53px;
+                padding: 4px 2px;
+            }
+
+            .day-task {
+                font-size: 8px;
+            }
+        }
+        /* Authentication (weeks 6–7) */
+        [hidden] { display: none !important; }
+        .auth-page { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+        .auth-card { width: 100%; max-width: 400px; }
+        .auth-card .logo { margin-bottom: 22px; }
+        .auth-card h1 { font-size: 23px; margin-bottom: 20px; }
+        .auth-card .primary-btn { width: 100%; }
+        .auth-card .secondary-btn { width: 100%; margin-top: 10px; }
+        .account-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .account-actions .muted { overflow-wrap: anywhere; max-width: 180px; }
+    </style>
+</head>
+
+<body>
+<section class="auth-page" id="authPage">
+    <div class="panel auth-card">
+        <div class="logo">task<span>ly.</span></div>
+        <h1 id="authHeading">Sign in</h1>
+        <p class="status" id="authStatus" role="status" aria-live="polite"></p>
+        <form id="authForm">
+            <div class="form-group" id="authNameGroup" hidden>
+                <label for="authName">Name</label>
+                <input class="form-input" id="authName" maxlength="100" autocomplete="name">
+            </div>
+            <div class="form-group">
+                <label for="authEmail">Email</label>
+                <input class="form-input" id="authEmail" type="email" maxlength="254" autocomplete="email" required>
+            </div>
+            <div class="form-group">
+                <label for="authPassword">Password</label>
+                <input class="form-input" id="authPassword" type="password" autocomplete="current-password" required>
+            </div>
+            <button class="primary-btn" id="authSubmit" type="submit">Sign in</button>
+            <button class="secondary-btn" id="authSwitch" type="button">Create an account</button>
+        </form>
+    </div>
+</section>
+<div class="app" id="workspace" hidden>
+
+    <aside class="sidebar">
+        <div class="logo">task<span>ly.</span></div>
+
+        <div class="menu-title">Workspace</div>
+        <button class="menu-item active" id="allTasksButton">▦ &nbsp; All tasks</button>
+        <button class="menu-item" id="todayButton">◷ &nbsp; Today</button>
+        <button class="menu-item" id="completedButton">✓ &nbsp; Completed</button>
+
+        <div class="menu-title">Planning</div>
+        <button class="menu-item" id="calendarButton">▦ &nbsp; Calendar</button>
+
+        <div class="sidebar-note">
+            <strong>Small steps matter ✨</strong>
+            <p>Organize your tasks and make every day count.</p>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <h1>My workspace</h1>
+                <p id="todayLabel">Let's organize your day.</p>
+            </div>
+            <div class="account-actions">
+                <span class="muted" id="accountLabel"></span>
+                <button class="secondary-btn" id="logoutButton" type="button">Sign out</button>
+                <button class="primary-btn" id="addTaskButton">+ New task</button>
+            </div>
+        </header>
+
+        <section class="banner">
+            <h2>Make today count ✨</h2>
+            <p>One task at a time. You're doing great!</p>
+        </section>
+
+        <section class="stats">
+            <div class="stat-card">
+                <p>Total tasks</p>
+                <h2 id="totalCount">0</h2>
+            </div>
+            <div class="stat-card">
+                <p>Completed</p>
+                <h2 id="completedCount">0</h2>
+            </div>
+            <div class="stat-card">
+                <p>To do</p>
+                <h2 id="pendingCount">0</h2>
+            </div>
+        </section>
+
+        <p class="status" id="statusMessage">Connecting to your API...</p>
+
+        <div class="content-grid">
+
+            <section class="panel" id="tasksPanel">
+                <div class="panel-header">
+                    <h2 id="taskListHeading">My tasks</h2>
+                    <span class="muted" id="taskListCount">0 tasks</span>
+                </div>
+
+                <input
+                    class="search"
+                    id="searchInput"
+                    type="text"
+                    placeholder="Search tasks..."
+                >
+
+                <div class="task-list" id="taskList">
+                    <p class="empty">Loading tasks...</p>
+                </div>
+            </section>
+
+            <section class="panel" id="calendarPanel">
+                <div class="panel-header">
+                    <h2>Calendar</h2>
+                    <div class="calendar-nav">
+                        <button id="prevMonth" aria-label="Previous month">‹</button>
+                        <strong id="monthLabel"></strong>
+                        <button id="nextMonth" aria-label="Next month">›</button>
+                    </div>
+                </div>
+
+                <div class="calendar-grid" id="calendarGrid"></div>
+
+                <div class="date-tasks">
+                    <h3 id="selectedDateHeading">Tasks for today</h3>
+                    <div class="task-list" id="selectedDateTasks"></div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+</div>
+
+<!-- ADD / EDIT TASK MODAL -->
+
+<div class="modal" id="taskModal">
+    <div class="modal-content">
+        <h2 id="modalTitle">Create a task</h2>
+
+        <form id="taskForm">
+            <div class="form-group">
+                <label for="taskTitleInput">Task name</label>
+                <input
+                    class="form-input"
+                    id="taskTitleInput"
+                    type="text"
+                    placeholder="What do you need to do?"
+                    required
+                    maxlength="200"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="taskDateInput">Date</label>
+                <input
+                    class="form-input"
+                    id="taskDateInput"
+                    type="date"
+                    required
+                >
+            </div>
+
+            <div class="modal-actions">
+                <button class="secondary-btn" type="button" id="cancelModal">Cancel</button>
+                <button class="primary-btn" type="submit" id="saveTaskButton">Save task</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Your Express API address
+    const API = "/tasks";
+    // Keep the JWT only in memory. Reloading the page signs the user out.
+    let token = null;
+    let registering = false;
+
+    // Application state
+    let tasks = [];
+    let editingTaskId = null;
+    let selectedDate = getLocalDate();
+    let calendarDate = new Date();
+    let currentFilter = "all";
+
+    const taskList = document.getElementById("taskList");
+    const searchInput = document.getElementById("searchInput");
+    const taskModal = document.getElementById("taskModal");
+    const taskForm = document.getElementById("taskForm");
+    const taskTitleInput = document.getElementById("taskTitleInput");
+    const taskDateInput = document.getElementById("taskDateInput");
+    const statusMessage = document.getElementById("statusMessage");
+
+    // Get today's date in YYYY-MM-DD format
+    function getLocalDate(date = new Date()) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+
+        return `${year}-${month}-${day}`;
+    }
+
+    function formatDate(dateString) {
+        if (!dateString) return "No date";
+
+        const date = new Date(dateString + "T12:00:00");
+
+        return date.toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+            year: "numeric"
+        });
+    }
+
+    function showStatus(message, isError = false) {
+        statusMessage.textContent = message;
+        statusMessage.classList.toggle("error", isError);
+    }
+
+    // HTTP request helper
+    async function request(url, options = {}) {
+        const response = await fetch(url, {
+            ...options,
+            headers: {
+                "Content-Type": "application/json",
+                ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                ...(options.headers || {})
+            }
+        });
+
+        if (!response.ok) {
+            if (response.status === 401 && token && url.startsWith(API)) {
+                token = null;
+                window.location.reload();
+                throw new Error("Session expired. Sign in again.");
+            }
+            let message = `Request failed: ${response.status}`;
+
+            try {
+                const errorData = await response.json();
+                if (errorData.message) message = errorData.message;
+                if (Array.isArray(errorData.errors) && errorData.errors.length) {
+                    message += ": " + errorData.errors.map(item =>
+                        `${item.field ? item.field + ": " : ""}${item.message}`).join("; ");
+                }
+            } catch {}
+
+            throw new Error(message);
+        }
+
+        if (response.status === 204) return null;
+
+        return response.json();
+    }
+
+    // Load tasks from the API
+    async function loadTasks() {
+        try {
+            showStatus("Loading tasks...");
+
+            const data = await request(API);
+
+            // Supports either an array or { tasks: [...] }
+            tasks = Array.isArray(data) ? data : data.tasks || [];
+
+            // Temporary default for older tasks without a date
+            tasks = tasks.map(task => ({
+                ...task,
+                date: task.date || getLocalDate(),
+                completed: Boolean(task.completed)
+            }));
+
+            showStatus("Connected to your API");
+            renderAll();
+        } catch (error) {
+            showStatus(
+                "Could not connect to API. Make sure your server is running on port 3000.",
+                true
+            );
+
+            taskList.innerHTML = `
+                <p class="empty">
+                    Couldn't load tasks.<br><br>
+                    Start your Express server and refresh this page.
+                </p>
+            `;
+
+            console.error(error);
+        }
+    }
+
+    // Draw all sections
+    function renderAll() {
+        renderStats();
+        renderTasks();
+        renderCalendar();
+        renderSelectedDateTasks();
+    }
+
+    function renderStats() {
+        document.getElementById("totalCount").textContent = tasks.length;
+
+        document.getElementById("completedCount").textContent =
+            tasks.filter(task => task.completed).length;
+
+        document.getElementById("pendingCount").textContent =
+            tasks.filter(task => !task.completed).length;
+
+        document.getElementById("taskListCount").textContent =
+            `${tasks.length} task${tasks.length === 1 ? "" : "s"}`;
+
+        document.getElementById("todayLabel").textContent =
+            new Date().toLocaleDateString("en-US", {
+                weekday: "long",
+                month: "long",
+                day: "numeric"
+            });
+    }
+
+    function renderTasks() {
+        const searchText = searchInput.value.toLowerCase().trim();
+
+        let filteredTasks = tasks.filter(task =>
+            task.title.toLowerCase().includes(searchText)
+        );
+
+        if (currentFilter === "today") {
+            filteredTasks = filteredTasks.filter(
+                task => task.date === getLocalDate()
+            );
+        }
+
+        if (currentFilter === "completed") {
+            filteredTasks = filteredTasks.filter(task => task.completed);
+        }
+
+        document.getElementById("taskListHeading").textContent = {
+            all: "My tasks",
+            today: "Today's tasks",
+            completed: "Completed tasks"
+        }[currentFilter];
+
+        if (filteredTasks.length === 0) {
+            taskList.innerHTML = `<p class="empty">No tasks found ✨</p>`;
+            return;
+        }
+
+        taskList.innerHTML = filteredTasks.map(task => `
+            <article class="task ${task.completed ? "completed" : ""}">
+                <input
+                    class="task-check"
+                    type="checkbox"
+                    ${task.completed ? "checked" : ""}
+                    aria-label="Mark task completed"
+                    onchange="toggleTask(${task.id}, this.checked)"
+                >
+
+                <div class="task-info">
+                    <div class="task-title">${escapeHTML(task.title)}</div>
+                    <div class="task-date">${formatDate(task.date)}</div>
+                </div>
+
+                <div class="task-actions">
+                    <button
+                        class="icon-btn"
+                        title="Edit task"
+                        aria-label="Edit task"
+                        onclick="openEditModal(${task.id})"
+                    >✎</button>
+
+                    <button
+                        class="icon-btn delete"
+                        title="Delete task"
+                        aria-label="Delete task"
+                        onclick="removeTask(${task.id})"
+                    >×</button>
+                </div>
+            </article>
+        `).join("");
+    }
+
+    // Prevent task titles from being treated as HTML
+    function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[character]);
+    }
+
+    // Add a new task through POST
+    async function createTask(title, date) {
+        const newTask = await request(API, {
+            method: "POST",
+            body: JSON.stringify({ title, date })
+        });
+
+        tasks.push({
+            ...newTask,
+            date: newTask.date || date,
+            completed: Boolean(newTask.completed)
+        });
+
+        renderAll();
+    }
+
+    // Edit a task through PATCH
+    async function updateTask(id, updates) {
+        const updatedTask = await request(`${API}/${id}`, {
+            method: "PATCH",
+            body: JSON.stringify(updates)
+        });
+
+        tasks = tasks.map(task =>
+            task.id === id
+                ? {
+                    ...task,
+                    ...updates,
+                    ...(updatedTask || {}),
+                    date: updatedTask?.date || updates.date || task.date
+                }
+                : task
+        );
+
+        renderAll();
+    }
+
+    // Mark task completed or not completed
+    async function toggleTask(id, completed) {
+        try {
+            await updateTask(id, { completed });
+            showStatus("Task updated successfully");
+        } catch (error) {
+            showStatus(error.message, true);
+            await loadTasks();
+        }
+    }
+
+    // Delete task through DELETE
+    async function removeTask(id) {
+        const task = tasks.find(item => item.id === id);
+        if (!task) return;
+
+        if (!confirm(`Delete "${task.title}"?`)) return;
+
+        try {
+            await request(`${API}/${id}`, { method: "DELETE" });
+
+            tasks = tasks.filter(item => item.id !== id);
+
+            showStatus("Task deleted");
+            renderAll();
+        } catch (error) {
+            showStatus(error.message, true);
+        }
+    }
+
+    // Open the modal for a new task
+    function openCreateModal(date = selectedDate) {
+        editingTaskId = null;
+        taskForm.reset();
+
+        document.getElementById("modalTitle").textContent = "Create a task";
+        document.getElementById("saveTaskButton").textContent = "Save task";
+
+        taskDateInput.value = date || getLocalDate();
+        taskModal.classList.add("open");
+        taskTitleInput.focus();
+    }
+
+    // Open the modal for editing
+    function openEditModal(id) {
+        const task = tasks.find(item => item.id === id);
+        if (!task) return;
+
+        editingTaskId = id;
+
+        document.getElementById("modalTitle").textContent = "Edit task";
+        document.getElementById("saveTaskButton").textContent = "Save changes";
+
+        taskTitleInput.value = task.title;
+        taskDateInput.value = task.date || getLocalDate();
+
+        taskModal.classList.add("open");
+        taskTitleInput.focus();
+    }
+
+    function closeModal() {
+        taskModal.classList.remove("open");
+        editingTaskId = null;
+    }
+
+    // Handle form submission
+    taskForm.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const title = taskTitleInput.value.trim();
+        const date = taskDateInput.value;
+
+        if (!title || !date) return;
+
+        const saveButton = document.getElementById("saveTaskButton");
+        saveButton.disabled = true;
+        saveButton.textContent = "Saving...";
+
+        try {
+            if (editingTaskId !== null) {
+                await updateTask(editingTaskId, { title, date });
+                showStatus("Task updated successfully");
+            } else {
+                await createTask(title, date);
+                showStatus("Task created successfully");
+            }
+
+            selectedDate = date;
+            calendarDate = new Date(date + "T12:00:00");
+
+            closeModal();
+            renderAll();
+        } catch (error) {
+            showStatus(error.message, true);
+        } finally {
+            saveButton.disabled = false;
+            saveButton.textContent =
+                editingTaskId !== null ? "Save changes" : "Save task";
+        }
+    });
+
+    // Draw calendar days and task notes
+    function renderCalendar() {
+        const year = calendarDate.getFullYear();
+        const month = calendarDate.getMonth();
+
+        document.getElementById("monthLabel").textContent =
+            calendarDate.toLocaleDateString("en-US", {
+                month: "short",
+                year: "numeric"
+            });
+
+        const grid = document.getElementById("calendarGrid");
+
+        const weekdays = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+
+        let html = weekdays.map(day =>
+            `<div class="weekday">${day}</div>`
+        ).join("");
+
+        const firstDay = new Date(year, month, 1);
+        const startOffset = (firstDay.getDay() + 6) % 7;
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const previousMonthDays = new Date(year, month, 0).getDate();
+
+        for (let i = 0; i < 42; i++) {
+            let dayNumber;
+            let dayDate;
+            let otherMonth = false;
+
+            if (i < startOffset) {
+                dayNumber = previousMonthDays - startOffset + i + 1;
+                dayDate = new Date(year, month - 1, dayNumber);
+                otherMonth = true;
+            } else if (i >= startOffset + daysInMonth) {
+                dayNumber = i - startOffset - daysInMonth + 1;
+                dayDate = new Date(year, month + 1, dayNumber);
+                otherMonth = true;
+            } else {
+                dayNumber = i - startOffset + 1;
+                dayDate = new Date(year, month, dayNumber);
+            }
+
+            const dateString = getLocalDate(dayDate);
+            const dayTasks = tasks.filter(task => task.date === dateString);
+            const isToday = dateString === getLocalDate();
+            const isSelected = dateString === selectedDate;
+
+            const classes = [
+                "day",
+                otherMonth ? "other-month" : "",
+                isToday ? "today" : "",
+                isSelected ? "selected" : ""
+            ].filter(Boolean).join(" ");
+
+            const taskNotes = dayTasks.slice(0, 2).map(task => `
+                <span
+                    class="day-task ${task.completed ? "done" : ""}"
+                    title="${escapeHTML(task.title)}"
+                >${escapeHTML(task.title)}</span>
+            `).join("");
+
+            const more = dayTasks.length > 2
+                ? `<span class="more-tasks">+${dayTasks.length - 2} more</span>`
+                : "";
+
+            html += `
+                <button
+                    type="button"
+                    class="${classes}"
+                    data-date="${dateString}"
+                    aria-label="${dateString}, ${dayTasks.length} tasks"
+                >
+                    <span class="day-number">${dayNumber}</span>
+                    ${taskNotes}
+                    ${more}
+                </button>
+            `;
+        }
+
+        grid.innerHTML = html;
+
+        grid.querySelectorAll(".day").forEach(day => {
+            day.addEventListener("click", () => {
+                selectedDate = day.dataset.date;
+
+                const clickedDate = new Date(selectedDate + "T12:00:00");
+                calendarDate = clickedDate;
+
+                renderCalendar();
+                renderSelectedDateTasks();
+            });
+        });
+    }
+
+    // Show tasks for the selected calendar date
+    function renderSelectedDateTasks() {
+        const heading = document.getElementById("selectedDateHeading");
+        const container = document.getElementById("selectedDateTasks");
+
+        heading.textContent = `Tasks for ${formatDate(selectedDate)}`;
+
+        const dateTasks = tasks.filter(task => task.date === selectedDate);
+
+        if (dateTasks.length === 0) {
+            container.innerHTML = `<p class="empty">No tasks for this date.</p>`;
+            return;
+        }
+
+        container.innerHTML = dateTasks.map(task => `
+            <article class="task ${task.completed ? "completed" : ""}">
+                <input
+                    class="task-check"
+                    type="checkbox"
+                    ${task.completed ? "checked" : ""}
+                    aria-label="Mark task completed"
+                    onchange="toggleTask(${task.id}, this.checked)"
+                >
+
+                <div class="task-info">
+                    <div class="task-title">${escapeHTML(task.title)}</div>
+                    <div class="task-date">${task.completed ? "Completed" : "In progress"}</div>
+                </div>
+
+                <div class="task-actions">
+                    <button
+                        class="icon-btn"
+                        title="Edit task"
+                        onclick="openEditModal(${task.id})"
+                    >✎</button>
+
+                    <button
+                        class="icon-btn delete"
+                        title="Delete task"
+                        onclick="removeTask(${task.id})"
+                    >×</button>
+                </div>
+            </article>
+        `).join("");
+    }
+
+    // Buttons and filters
+    document.getElementById("addTaskButton").addEventListener("click", () => {
+        openCreateModal(selectedDate);
+    });
+
+    document.getElementById("cancelModal").addEventListener("click", closeModal);
+
+    taskModal.addEventListener("click", event => {
+        if (event.target === taskModal) closeModal();
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") closeModal();
+    });
+
+    searchInput.addEventListener("input", renderTasks);
+
+    document.getElementById("prevMonth").addEventListener("click", () => {
+        calendarDate.setMonth(calendarDate.getMonth() - 1);
+        renderCalendar();
+    });
+
+    document.getElementById("nextMonth").addEventListener("click", () => {
+        calendarDate.setMonth(calendarDate.getMonth() + 1);
+        renderCalendar();
+    });
+
+    function setFilter(filter) {
+        currentFilter = filter;
+
+        document.querySelectorAll(".menu-item").forEach(button => {
+            button.classList.remove("active");
+        });
+
+        const activeButton = {
+            all: "allTasksButton",
+            today: "todayButton",
+            completed: "completedButton",
+            calendar: "calendarButton"
+        }[filter];
+
+        if (activeButton) {
+            document.getElementById(activeButton).classList.add("active");
+        }
+
+        renderTasks();
+
+        if (filter === "calendar") {
+            document.getElementById("calendarPanel").scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        }
+
+        if (filter === "today") {
+            selectedDate = getLocalDate();
+            calendarDate = new Date();
+            renderCalendar();
+            renderSelectedDateTasks();
+        }
+    }
+
+    document.getElementById("allTasksButton").addEventListener("click", () => {
+        setFilter("all");
+    });
+
+    document.getElementById("todayButton").addEventListener("click", () => {
+        setFilter("today");
+    });
+
+    document.getElementById("completedButton").addEventListener("click", () => {
+        setFilter("completed");
+    });
+
+    document.getElementById("calendarButton").addEventListener("click", () => {
+        setFilter("calendar");
+    });
+
+    // Authentication (weeks 6–7)
+    const authForm = document.getElementById("authForm");
+    const authName = document.getElementById("authName");
+    const authEmail = document.getElementById("authEmail");
+    const authPassword = document.getElementById("authPassword");
+    const authStatus = document.getElementById("authStatus");
+    const authSubmit = document.getElementById("authSubmit");
+    const authSwitch = document.getElementById("authSwitch");
+
+    function showAuthStatus(message, error = false) {
+        authStatus.textContent = message;
+        authStatus.classList.toggle("error", error);
+    }
+
+    function setAuthMode(mode) {
+        registering = mode;
+        document.getElementById("authNameGroup").hidden = !mode;
+        authName.required = mode;
+        authPassword.minLength = mode ? 8 : 1;
+        authPassword.autocomplete = mode ? "new-password" : "current-password";
+        document.getElementById("authHeading").textContent = mode ? "Create an account" : "Sign in";
+        authSubmit.textContent = mode ? "Register" : "Sign in";
+        authSwitch.textContent = mode ? "Already have an account? Sign in" : "Create an account";
+        authPassword.value = "";
+        showAuthStatus("");
+    }
+
+    authSwitch.addEventListener("click", () => setAuthMode(!registering));
+    authForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        authSubmit.disabled = true;
+        authSwitch.disabled = true;
+        try {
+            const credentials = { email: authEmail.value, password: authPassword.value };
+            if (registering) {
+                await request("/auth/register", {
+                    method: "POST",
+                    body: JSON.stringify({ ...credentials, name: authName.value })
+                });
+                setAuthMode(false);
+                showAuthStatus("Account created. Sign in with your password.");
+                authPassword.focus();
+            } else {
+                const result = await request("/auth/login", {
+                    method: "POST",
+                    body: JSON.stringify(credentials)
+                });
+                token = result.token;
+                authForm.reset();
+                document.getElementById("accountLabel").textContent = result.user.name;
+                document.getElementById("authPage").hidden = true;
+                document.getElementById("workspace").hidden = false;
+                renderAll();
+                await loadTasks();
+            }
+        } catch (error) {
+            showAuthStatus(error.message, true);
+        } finally {
+            authSubmit.disabled = false;
+            authSwitch.disabled = false;
+        }
+    });
+
+    document.getElementById("logoutButton").addEventListener("click", () => {
+        token = null;
+        tasks = [];
+        window.location.reload();
+    });
+
+    // No task request is sent before successful login.
+    setAuthMode(false);
+</script>
+</body>
+</html>
